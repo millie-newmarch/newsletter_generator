@@ -57,7 +57,7 @@ Claude's docs say connectors work in Claude Code, but give no separate Claude Co
 ## 4. Get the code
 
 ```bash
-git clone <URL-OF-THIS-REPOSITORY> newsletter-runner
+git clone https://github.com/millie-newmarch/newsletter_generator.git newsletter-runner
 cd newsletter-runner
 ```
 
