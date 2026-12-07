@@ -94,7 +94,44 @@ Edit `.env` (it is git-ignored; never commit it):
 
 Note: the scrape step runs `source .env` through Claude's shell tool so it can call Perplexity, which means Claude can read this file during a scrape.
 
-## 8. Run
+## 8. Choose your news sources
+
+The app can pull stories from four built-in sources. In the app, tick the ones you want for each run; unticked sources are skipped completely.
+
+| Source | What it reads | Needs | Where you configure it |
+|---|---|---|---|
+| Gmail newsletters | Newsletter and industry emails in your inbox for the run window (read-only) | Gmail connector (step 3) | `company-profile.md` → *Gmail known senders*; the subject/sender search rules in `newsletter-scrape-prompt.md` → *1. Gmail newsletters* |
+| Slack channel | New messages and threads in one channel (read-only) | Slack connector (step 3) | `company-profile.md` → *Slack channel to monitor* (one channel only) |
+| Perplexity | Public news found by asking Perplexity your query templates | API key in `.env` (step 7), `curl`, `jq` | The *Query templates* list in `newsletter-scrape-prompt.md` |
+| Google News RSS | Public news from Google News searches; fallback and cross-check for Perplexity | Nothing extra | The same *Query templates* list |
+
+**Specific websites.** There is no separate "website" source. Two ways to cover a site:
+- **Free chat** mode (tick the box in the app): paste links, one per line. Each link becomes one researched story.
+- Add `site:example.com` to a query template. The prompt says the RSS queries can use `site:`.
+
+**Other communication channels** (for example Teams or WhatsApp) are **not supported**. Only Gmail and Slack have built-in readers.
+
+**Tailoring for your sector.** The shipped query templates, relevance rules and priority guide are for EU battery-storage and solar supply-chain news. Replace them in `newsletter-scrape-prompt.md` with your own topics before the first run.
+
+## 9. Create a newsletter design template in Claude Design
+
+This step is optional. Without it, the app still writes `draft-YYYY-MM.md`; the template only turns that draft into a laid-out email canvas.
+
+1. In Claude Design, build **one** finished canvas for your newsletter: your logo, colours, fonts and the sections below. Treat it as the template; the tool never edits it.
+2. Publish or save it so it has a URL, and paste that URL into `company-profile.md` → *Design template URL*. Leave it blank to skip the design step.
+3. After each draft, the app opens Terminal and Claude copies your template into a **new** canvas for that month, replacing only the copy.
+
+Build the template with these parts, in this order (they match the sections of the draft the prompt copies in):
+- A masthead label, for example `MONTHLY NEWSLETTER · <MONTH YYYY>`.
+- A greeting line, `Hi [First name],`. Do not put `{{ }}` tokens in a design canvas: Claude Design treats them as template holes.
+- An intro paragraph, then an "In brief" panel with one sentence per story.
+- A story block that can repeat: headline, a key-dates line, a prose paragraph, a "What it means for you" line and source links (a number and topic tag are optional extras).
+- A reply panel with one filled button that is a `mailto:` link to your reply-to address.
+- A sign-off line and a footer.
+
+The tool's draft prompt says the template canvas contains `project/canvas.json` and `project/Main.dc.html`, plus logo and design-system token files. I could not verify the exact Claude Design menu steps for building a canvas or getting its URL, so follow Claude Design's own help for those.
+
+## 10. Run
 
 ```bash
 python3 newsletter_app.py
@@ -120,7 +157,7 @@ A window opens at `http://127.0.0.1:8765/` (pass `--no-window` to start only the
 
 Quit with the **Quit** button.
 
-## 9. Tests
+## 11. Tests
 
 ```bash
 python3 test_linkedin.py
